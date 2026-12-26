@@ -74,10 +74,17 @@ if (result == null) {
 }
 
 final Uint8List fileData = Uint8List.fromList('Hello World!'.codeUnits);
-const String mimeType = 'text/plain';
-final XFile textFile =
-    XFile.fromData(fileData, mimeType: mimeType, name: fileName);
-await textFile.saveTo(result.path);
+if (kIsWeb) {
+  // There is no file system on the web, so offer the data as a download.
+  final XFile textFile = ScopedStorageXFile.fromCreationParams(
+    WebScopedStorageXFileCreationParams.fromBytes(fileData),
+  );
+  await textFile
+      .getExtension<WebScopedStorageXFileExtension>()!
+      .download(fileName);
+} else {
+  await FileSystemXFile(result.path).writeAsBytes(fileData);
+}
 ```
 
 #### Get a directory path

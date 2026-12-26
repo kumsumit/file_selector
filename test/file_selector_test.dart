@@ -2,12 +2,14 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
+import 'package:cross_file_io/cross_file_io.dart';
 import 'package:file_selector/file_selector.dart';
 import 'package:file_selector_platform_interface/file_selector_platform_interface.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 
 void main() {
+  CrossFileIO.registerWith();
   late FakeFileSelector fakePlatformImplementation;
   const String initialDirectory = '/home/flutteruser';
   const String confirmButtonText = 'Use this profile picture';
@@ -29,7 +31,7 @@ void main() {
   });
 
   group('openFile', () {
-    final XFile expectedFile = XFile('path');
+    final XFile expectedFile = FileSystemXFile('path');
 
     test('works', () async {
       fakePlatformImplementation
@@ -86,7 +88,7 @@ void main() {
   });
 
   group('openFiles', () {
-    final List<XFile> expectedFiles = <XFile>[XFile('path')];
+    final List<XFile> expectedFiles = <XFile>[FileSystemXFile('path')];
 
     test('works', () async {
       fakePlatformImplementation

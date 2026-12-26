@@ -2,6 +2,7 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
+import 'package:cross_file_web/cross_file_web_safe.dart';
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -37,11 +38,17 @@ class SaveTextPage extends StatelessWidget {
 
     final String text = _contentController.text;
     final Uint8List fileData = Uint8List.fromList(text.codeUnits);
-    const String fileMimeType = 'text/plain';
-    final XFile textFile =
-        XFile.fromData(fileData, mimeType: fileMimeType, name: fileName);
-
-    await textFile.saveTo(result.path);
+    if (kIsWeb) {
+      // There is no file system on the web, so offer the data as a download.
+      final XFile textFile = ScopedStorageXFile.fromCreationParams(
+        WebScopedStorageXFileCreationParams.fromBytes(fileData),
+      );
+      await textFile
+          .getExtension<WebScopedStorageXFileExtension>()!
+          .download(fileName);
+    } else {
+      await FileSystemXFile(result.path).writeAsBytes(fileData);
+    }
   }
 
   @override

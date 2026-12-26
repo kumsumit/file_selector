@@ -26,8 +26,8 @@ class OpenImagePage extends StatelessWidget {
       // Operation was canceled by the user.
       return;
     }
-    final String fileName = file.name;
-    final String filePath = file.path;
+    final String fileName = await file.name() ?? '';
+    final String filePath = (file as FileSystemXFile).path;
 
     if (context.mounted) {
       await showDialog<void>(
